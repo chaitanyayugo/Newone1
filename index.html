@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CHAITANYA | Digital Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;1,400;1,700&display=swap" rel="stylesheet"/>
+
+<!-- Core Engine -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+/* ==================== CORE RESET & VARIABLES ==================== */
+:root {
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-serif: 'Playfair Display', serif;
+  
+  --bg-color: #EFECE6; /* High-end Gallery Off-White */
+  --text-primary: #121212;
+  --accent: #121212; 
+  --dark-bg: #0A0A0A;
+  --glow-color: rgba(0, 255, 194, 0); 
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+html { scroll-behavior: smooth; font-size: 16px; overflow-x: hidden; }
+
+body {
+  font-family: var(--font-mono);
+  background: var(--bg-color);
+  color: var(--text-primary);
+  overflow: hidden;
+  transition: background-color 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ==================== CINEMATIC FILM GRAIN ==================== */
+body::after {
+  content: '';
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.05; pointer-events: none; z-index: 9997; mix-blend-mode: multiply;
+}
+.dark-mode-grain { mix-blend-mode: overlay !important; opacity: 0.15 !important; }
+
+/* ==================== CUSTOM EDITORIAL CURSOR ==================== */
+#cursor-dot {
+  position: fixed; top: 0; left: 0; width: 4px; height: 4px; background: currentColor;
+  border-radius: 50%; pointer-events: none; z-index: 10000; mix-blend-mode: difference; color: #fff;
+  transform: translate(-50%, -50%);
+}
+#cursor-ring {
+  position: fixed; top: 0; left: 0; width: 40px; height: 40px; border: 1px solid currentColor;
+  border-radius: 50%; pointer-events: none; z-index: 9999; mix-blend-mode: difference; color: #fff;
+  transform: translate(-50%, -50%); transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==================== SYSTEM INIT / LOADER ==================== */
+#boot-sequence {
+  position: fixed; inset: 0; z-index: 9990; background: var(--dark-bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;
+  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+#boot-sequence.hidden { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); } /* Slices away cleanly */
+
+.boot-logo { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0.2em; overflow: hidden;}
+.boot-action {
+  margin-top: 3rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3em;
+  color: white; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
+  padding-bottom: 5px; background: transparent; text-transform: uppercase;
+  transition: color 0.3s, border-color 0.3s;
+}
+.boot-action:hover { color: #00FFC2; border-color: #00FFC2; }
+
+/* ==================== TECH HUD / NAVIGATION ==================== */
+nav {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none;
+  border: 1px solid rgba(0,0,0,0.1); z-index: 100; transition: border-color 0.5s; mix-blend-mode: difference; color: white;
+}
+.hud-corner {
+  position: absolute; font-size: 0.65rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; padding: 2.5rem 3rem;
+}
+.hud-tl { top: 0; left: 0; }
+.hud-tr { top: 0; right: 0; text-align: right; }
+.hud-bl { bottom: 0; left: 0; }
+.hud-br { bottom: 0; right: 0; text-align: right; }
+.mouse-coords { opacity: 0.5; font-size: 0.6rem; display: block; margin-top: 4px; }
+
+/* ==================== PHYSICAL PARALLAX VIDEO RIG ==================== */
+#ambient-glow {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 40vw; height: 40vw; border-radius: 50%;
+  background: var(--glow-color); filter: blur(100px); opacity: 0;
+  pointer-events: none; z-index: 2; transition: opacity 0.5s;
+}
+
+#media-rig {
+  position: fixed; top: 50%; left: 50%; 
+  transform: translate(-50%, -50%); /* Base */
+  width: 32vw; height: 50vh;
+  z-index: 5;
+  overflow: hidden; 
+  opacity: 0;
+}
+/* This overlay grades the video, turning a regular MP4 into a high-fashion, high-contrast visual */
+.media-overlay {
+  position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,0.2); mix-blend-mode: multiply; pointer-events:none; transition: background 1s;
+}
+
+#hero-vid {
+  width: 140%; height: 140%;
+  object-fit: cover;
+  position: absolute; top: -20%; left: -20%; /* Bleed area for internal parallax */
+  transform: translateX(0); will-change: transform; filter: grayscale(0.6) contrast(1.1); transition: filter 1s;
+}
+
+/* ==================== EDITORIAL TYPOGRAPHY & GSAP LAYER ==================== */
+.hero-scroll-track {
+  height: 400vh; position: relative; z-index: 20; margin-top: 1px; /* Engages Scroll */
+}
+
+/* Layout Modules */
+.stage {
+  position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; pointer-events: none; z-index: 10;
+  padding: 0 8vw; color: white; mix-blend-mode: difference;
+}
+#stage-left { align-items: flex-start; text-align: left; }
+#stage-right { align-items: flex-end; text-align: right; opacity: 0; visibility: hidden; mix-blend-mode: normal !important;}
+
+/* Line Masks (For ultra-smooth up-reveals) */
+.mask-line { overflow: hidden; display: block; }
+.mask-line span { display: block; transform: translateY(110%); will-change: transform; }
+
+.t-main {
+  font-family: var(--font-display); font-size: clamp(6rem, 14vw, 15rem); line-height: 0.85; 
+  color: #fff; letter-spacing: -0.01em; 
+}
+.t-sub {
+  font-family: var(--font-serif); font-size: clamp(1.2rem, 3vw, 2.5rem); margin-top: 1rem; color: #E5E5E5; opacity: 0.8; font-style: italic;
+}
+.t-mono {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.15em; color: #fff; opacity: 0.6; margin-bottom: 1rem;
+}
+.t-glow { color: #00FFC2; text-shadow: 0 0 40px rgba(0,255,194,0.4); mix-blend-mode: plus-lighter; }
+
+/* Custom "Scroll To Ignite" component */
+.scroll-tease {
+  position: absolute; bottom: 8vh; left: 8vw; display: flex; align-items: center; gap: 1rem; font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.3em;
+}
+.tease-line {
+  width: 50px; height: 1px; background: white; transform-origin: left; animation: elitePulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes elitePulse { 0% {transform: scaleX(0);} 50% {transform: scaleX(1);} 100% {transform: scaleX(0); transform-origin: right;} }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- BOOT OS / STRICT SECURE LOADING -->
+<div id="boot-sequence">
+  <div class="mask-line boot-logo"><span class="boot-text-anim">SYS.CH_SRIVASTAVA</span></div>
+  <button class="boot-action interactive" id="boot-btn" onmouseenter="btnHover()" onmouseleave="btnOut()" onclick="execOS()">[ INITIALIZE SERVER ]</button>
+</div>
+
+<!-- ARCHITECT HUD -->
+<nav>
+  <div class="hud-corner hud-tl">STATUS: STANDBY <span class="mouse-coords">COORD: <span id="mX">000</span>, <span id="mY">000</span></span></div>
+  <div class="hud-corner hud-tr">PRTFL_V.01</div>
+  <div class="hud-corner hud-bl">SCROLL_UNLOCK</div>
+  <div class="hud-corner hud-br" id="nav-mode">MODE: DAY // LOGIC</div>
+</nav>
+
+<!-- GLOW NODE (Flares into massive cyber lighting upon phase shift) -->
+<div id="ambient-glow"></div>
+
+<!-- MEDIA PARALLAX CONTAINER -->
+<!-- Use reliable hacker video stock or link your precise asset -->
+<div id="media-rig">
+  <div class="media-overlay" id="vid-filter"></div>
+  <video id="hero-vid" preload="auto" playsinline loop muted crossorigin="anonymous">
+    <source src="https://assets.mixkit.co/videos/preview/mixkit-hacker-working-on-a-laptop-in-the-dark-44243-large.mp4" type="video/mp4"/>
+  </video>
+</div>
+
+<!-- TIMELINE TRACKER MAP -->
+<div class="hero-scroll-track" id="master-timeline">
+  
+  <div class="stage" id="stage-left">
+    <h1 class="t-main mask-line"><span class="title-intro">ARCHITECT</span></h1>
+    <h1 class="t-main mask-line"><span class="title-intro">LOGIC.</span></h1>
+    <h2 class="t-sub mask-line"><span class="title-intro" style="font-style: italic;">Structuring raw chaos into clean databases.</span></h2>
+    
+    <div class="scroll-tease mask-line" id="scroll-prompt"><span class="title-intro"><div class="tease-line" style="display:inline-block; vertical-align:middle; margin-right: 15px;"></div> BEGIN SCRIPT EXECUTABLE</span></div>
+  </div>
+
+  <div class="stage" id="stage-right">
+    <p class="t-mono t-rt-mask">SYS_MODE :: ENGAGED</p>
+    <h1 class="t-main t-glow t-rt-mask">OVERRIDE.</h1>
+    <h1 class="t-main t-rt-mask" style="font-style:italic;">FRAMEWORKS.</h1>
+    <p class="t-sub t-rt-mask" style="max-width: 500px; text-align: justify; text-align-last: right; font-style: normal; opacity: 0.7;">
+      When typical tools fail, I breach terminal parameters. From building closed-loop revenue structures, bypassing automation rate-limits, and scaling ERPs—I build unkillable backend momentum.
+    </p>
+  </div>
+</div>
+
+<script>
+/* ==================== CORE INTERACTION / MOUSE ==================== */
+const cursorR = document.getElementById('cursor-ring');
+const mXText = document.getElementById('mX'); const mYText = document.getElementById('mY');
+let mx = 0, my = 0; 
+window.addEventListener('mousemove', e => { 
+  mx = e.clientX; my = e.clientY; 
+  
+  // Format HUD numbers nicely
+  mXText.innerText = mx.toString().padStart(3, '0');
+  mYText.innerText = my.toString().padStart(3, '0');
+  
+  gsap.to('#cursor-dot', { x: mx, y: my, duration: 0.1, ease: 'none' });
+  gsap.to(cursorR, { x: mx, y: my, duration: 0.5, ease: 'power2.out' });
+});
+
+function btnHover() { gsap.to(cursorR, { width: 65, height: 65, borderColor: '#00FFC2', duration: 0.3 }); }
+function btnOut() { gsap.to(cursorR, { width: 40, height: 40, borderColor: '#fff', duration: 0.3 }); }
+
+// Ensure gsap recognizes all targets properly
+gsap.registerPlugin(ScrollTrigger);
+
+const videoCore = document.getElementById('hero-vid');
+const S_DUR_SIT = 2.0; // The timestamp threshold acting as the character "Sit/Pre-interaction phase".
+
+/* ==================== STAGE 1: SECURE BOOT (THE INTRO) ==================== */
+// Animate Boot text initially to prove site is alive
+gsap.to('.boot-text-anim', { y: '0%', duration: 1.5, ease: 'power4.out', delay: 0.2 });
+
+function execOS() {
+  document.getElementById('boot-btn').innerText = "[ COMPILING DATA... ]";
+
+  let forceOverride = setTimeout(deployWorkspace, 3000); 
+
+  videoCore.play().then(() => {
+    clearTimeout(forceOverride);
+    // Pause Video exactly when Character finishes "Sit animation" representing workflow baseline.
+    setTimeout(() => {
+      videoCore.pause();
+      deployWorkspace();
+    }, S_DUR_SIT * 1000);
+  }).catch(e => {
+    clearTimeout(forceOverride); deployWorkspace(); // Unblock visually on fail 
+  });
+}
+
+function deployWorkspace() {
+  // Cinematic transition clearing OS overlay.
+  document.getElementById('boot-sequence').classList.add('hidden');
+  setTimeout(()=> document.getElementById('boot-sequence').style.display = "none", 1500);
+  
+  // Body unlock & animate core setup inside Viewport 
+  document.body.style.overflowY = 'auto';
+
+  const introTimeline = gsap.timeline();
+  // 1. Unveil Video Platform offset entirely right, mask size tightens cinematically
+  introTimeline.to('#media-rig', { 
+    opacity: 1, 
+    x: window.innerWidth * 0.15, // Places Rig strongly to right 
+    duration: 1.5, 
+    ease: "expo.out" 
+  })
+  // 2. Cascade Typography Unmask exactly styled for Editorial Portfolios 
+  .to('.title-intro', {
+    y: "0%", stagger: 0.15, duration: 1.8, ease: "expo.out"
+  }, "-=1.0");
+
+  buildScrollMasterEngine(); 
+}
+
+/* ==================== STAGE 2: THE AWWWARDS GSAP TIMELINE ENGINE ==================== */
+// Maps 60FPS CSS Rendering & PostProcessing directly against HTML View height (Scroll offset). 
+function buildScrollMasterEngine() {
+
+  const finalVideoLength = (videoCore.duration && videoCore.duration > 3) ? videoCore.duration : 7.0;
+  const timeProxy = { framePos: S_DUR_SIT }; // Stores exact position from Intro Sequence end 
+
+  const masterTL = gsap.timeline({
+    scrollTrigger: {
+      trigger: "#master-timeline", start: "top top", end: "bottom bottom", scrub: 1.0 
+    }
+  });
+
+  // ========== PHYSICS/CINEMATIC TRANSLATION MODULE ========== 
+  // Parent container slides massive physical layout Left. 
+  masterTL.to('#media-rig', { x: -window.innerWidth * 0.35, scale: 1.08, ease: "none" }, 0);
+  
+  // PARALLAX REVERSAL CORE (Awwwards Secret Sauce): 
+  // Interior video slides oppositely generating sheer internal momentum weighting! 
+  masterTL.to('#hero-vid', { x: '25%', ease: "none" }, 0); 
+
+  // Timeline Video scrubbing dynamically matching exact length left in media container 
+  masterTL.to(timeProxy, { 
+    framePos: finalVideoLength - 0.2, 
+    ease: "none", 
+    onUpdate: () => { videoCore.currentTime = timeProxy.framePos; }
+  }, 0);
+
+  // Fade First Text Out 
+  masterTL.to('#stage-left', { y: -150, opacity: 0, ease: 'power2.in' }, 0);
+
+  // ========== POST-PROCESSING DARK-NET THEME INJECTION ==========
+  const darkMoment = 0.55; // At exactly 55% scroll track progression
+
+  // Global environment inversion mapping.  
+  masterTL.to(document.body, { '--bg-color': 'var(--dark-bg)', '--text-primary': '#FFFFFF', duration: 0.4 }, darkMoment);
+  
+  // Filter override creating deep rich editing tone against video natively avoiding Three.JS CPU limit 
+  masterTL.to('#vid-filter', { background: "rgba(0,0,0,0)", duration: 0.3 }, darkMoment);
+  masterTL.to('#hero-vid', { filter: "grayscale(0.1) contrast(1.25)", duration: 0.4 }, darkMoment);
+
+  // Massive Cyber Lighting Emitter behind the stage simulating 3D lighting volume!
+  masterTL.to(document.body, { '--glow-color': 'rgba(0,255,194,0.3)', duration: 0 }, darkMoment); // Sets property internally 
+  masterTL.to('#ambient-glow', { opacity: 1, scale: 1.5, duration: 0.6, ease: "power2.inOut" }, darkMoment);
+
+  // Inject Text Node string updating nav tracker 
+  masterTL.add(()=> document.getElementById('nav-mode').innerText = "MODE: NIGHT // EXECUTE", darkMoment);
+  
+  // Phase 2 Elite Info Layout entry 
+  masterTL.to('#stage-right', { visibility: 'visible' }, darkMoment - 0.1)
+  .to('#stage-right', { opacity: 1 }, darkMoment)
+  .fromTo('.t-rt-mask', 
+     { y: 80, opacity: 0 }, 
+     { y: 0, opacity: 1, stagger: 0.15, duration: 0.8, ease: "back.out(1.2)" }, 
+     darkMoment
+  );
+
+  // Apply visual style trick so the CSS SVG body Noise maps aggressively into Neon Noir Dark lighting overlay mode natively
+  masterTL.add(()=>{ document.body.classList.add('dark-mode-grain'); }, darkMoment);
+  masterTL.add(()=>{ document.body.classList.remove('dark-mode-grain'); }, darkMoment-0.01);
+}
+
+// Organic Media rig parallax linked to physical space pointer 
+document.addEventListener("mousemove", (e)=>{
+    let xOffset = ((e.clientX / window.innerWidth) * 2 - 1) * 3; // Minimal rotational drag.  
+    let yOffset = -((e.clientY / window.innerHeight) * 2 - 1) * 2; 
+    
+    gsap.to('#media-rig', { rotationY: xOffset, rotationX: yOffset, duration: 1.8, ease: 'power3.out' });
+    // Light source inversely trails for 3d Volume Fake 
+    gsap.to('#ambient-glow', { x: xOffset*10, y: -yOffset*10, duration: 1.8, ease: 'power3.out' }); 
+});
+</script>
+</body>
+</html>
